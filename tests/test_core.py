@@ -1,7 +1,7 @@
 """Ported from MMM-Julafton's test/core.test.js."""
 from datetime import date, datetime, timedelta, timezone
 
-from mirrordash_julafton import core
+from mirrordash_hogtider import core
 
 
 def d(text: str) -> date:

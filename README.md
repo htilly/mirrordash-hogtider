@@ -1,7 +1,8 @@
-# mirrordash-julafton
+# mirrordash-hogtider
 
-A [MirrorDash](https://github.com/Menturan/MirrorDash) module that counts down to julafton with four advent
-candles, and in the first half of the year to midsommar with a midsommarstång.
+**Högtider**: a [MirrorDash](https://github.com/Menturan/MirrorDash) module for the big Swedish holidays. It
+counts down to julafton with four advent candles, to nyårsafton with a clock, and in the first half of the year to
+midsommar with a midsommarstång.
 
 ![Third advent: three candles lit](screenshot.png)
 
@@ -67,7 +68,7 @@ uv run pytest
 uvx mirrordash-sdk validate .
 ```
 
-`mirrordash_julafton/core.py` holds the dates and the Swedish words, `draw.py` draws the candles, the clock, the
+`mirrordash_hogtider/core.py` holds the dates and the Swedish words, `draw.py` draws the candles, the clock, the
 pole, the star and the sun as SVG on the mirror's side, and `templates/widget.html` holds the styles and the
 script for what moves. Ported from [MMM-Julafton](https://github.com/htilly/MMM-Julafton), its MagicMirror²
 sibling. The tests are its tests.

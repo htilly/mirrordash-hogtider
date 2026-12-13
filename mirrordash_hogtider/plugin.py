@@ -2,20 +2,20 @@ import logging
 import time
 from datetime import date
 
-from mirrordash_julafton import core, draw
+from mirrordash_hogtider import core, draw
 
-logger = logging.getLogger("mirrordash.modules.mirrordash_julafton")
+logger = logging.getLogger("mirrordash.modules.mirrordash_hogtider")
 BREEZE_PAUSE = 20  # seconds: the least time between two gusts
 
 
-class JulaftonModule:
+class HogtiderModule:
     # Keeps pytest from collecting this class as a test
     __test__ = False
 
     def __init__(self, config):
         # The mirror adds self.render_template and self.translate after __init__.
         self.config = config
-        self.name = "mirrordash_julafton"
+        self.name = "mirrordash_hogtider"
         # Nothing is fetched: drawn every minute, so the day changes at midnight. The same HTML isn't sent
         # again, so the candles and their flames are only redrawn when the day changes.
         self.interval = 60

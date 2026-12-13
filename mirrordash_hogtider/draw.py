@@ -8,7 +8,7 @@ Ids need no prefix: every card lives in a shadow root of its own, and ids are sc
 
 import math
 
-from mirrordash_julafton.core import Candle, Clock, Pole
+from mirrordash_hogtider.core import Candle, Clock, Pole
 
 SVG = 'xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"'
 

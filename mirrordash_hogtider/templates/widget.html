@@ -2,7 +2,7 @@
      style="--jul-scale: {{ scale }}{% if sun_size %}; --jul-sun-size: {{ sun_size }}{% endif %}"
      data-breeze="{{ breeze }}" data-drips="{{ drips | lower }}" data-flutter="{{ flutter | lower }}" data-fireworks="{{ (animate and fireworks != '') | lower }}">
     {% if show_header %}
-    <h2 class="module-header">{{ heading or translations.get("title", "Julafton") }}</h2>
+    <h2 class="module-header">{{ heading or translations.get("title", "Högtider") }}</h2>
     {% endif %}
     <div class="julafton-row" role="img" aria-label="{{ label }}">
         {% if show_candles %}

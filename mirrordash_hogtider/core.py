@@ -1,4 +1,4 @@
-"""Julafton's logic, without side effects: the dates, the states and the Swedish words.
+"""Högtider's logic (julafton, nyår and midsommar), without side effects: the dates, the states and the Swedish words.
 
 Ported from MMM-Julafton's julafton-core.js. There is no network: julafton is 24 December, the advents follow
 from the calendar and midsommarafton is the Friday on 19–25 June, so everything here is arithmetic. Every date

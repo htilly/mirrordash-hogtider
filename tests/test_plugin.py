@@ -7,8 +7,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 from jinja2 import Environment, FileSystemLoader
 
-from mirrordash_julafton import core, draw, plugin
-from mirrordash_julafton.plugin import JulaftonModule
+from mirrordash_hogtider import core, draw, plugin
+from mirrordash_hogtider.plugin import HogtiderModule
 
 PACKAGE = Path(plugin.__file__).parent
 SCHEMA = json.loads((PACKAGE / "config_schema.json").read_text())
@@ -17,7 +17,7 @@ TEMPLATE = Environment(loader=FileSystemLoader(PACKAGE / "templates"), autoescap
 
 
 def make_module(**settings):
-    module = JulaftonModule({**DEFAULTS, **settings})
+    module = HogtiderModule({**DEFAULTS, **settings})
     module.render_template = MagicMock(side_effect=lambda name, **context: context)
     return module
 
@@ -30,7 +30,7 @@ async def shown(day: str, **settings):
 async def html(day: str, **settings) -> str:
     """The card's markup, without its stylesheet and script, which name every class there is."""
     context = await shown(day, **settings)
-    page = TEMPLATE.render(translations={"title": "Julafton"}, show_header=False, heading="", **context)
+    page = TEMPLATE.render(translations={"title": "Högtider"}, show_header=False, heading="", **context)
     return page.split("<style>")[0]
 
 
