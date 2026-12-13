@@ -1,0 +1,34 @@
+[project]
+name = "mirrordash-julafton"
+version = "0.1.0"
+description = "Countdown to julafton with advent candles, and to midsommar with a midsommarstång"
+requires-python = ">=3.14"
+license = "MIT"  # LICENSE: yours to change; the template it came from asks nothing (MIT-0)
+license-files = ["LICENSE"]
+authors = [
+    { name = "htilly" }
+]
+# The mirror provides the rest (rendering, fetch, translations); add only what else plugin.py imports
+dependencies = []
+
+[project.entry-points."mirrordash.modules"]
+mirrordash_julafton = "mirrordash_julafton.plugin:JulaftonModule"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    # The template tests render widget.html as the mirror does
+    "jinja2==3.1.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["mirrordash_julafton"]
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]  # the package from this folder, also when an editable install is skipped

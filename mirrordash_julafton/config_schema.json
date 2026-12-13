@@ -1,0 +1,105 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Julafton",
+  "description": "Counts down to julafton with four advent candles, and to midsommar with a midsommarstång.",
+  "requires_mirrordash": "0.21",
+  "preferred_width": "44rem",
+  "type": "object",
+  "properties": {
+    "show_header": {"default": false},
+    "show_candles": {
+      "type": "boolean",
+      "default": true,
+      "title": "Show Candles",
+      "description": "The advent candles, and what stands in their place: the clock after jul, the pole before midsommar."
+    },
+    "show_star": {
+      "type": "boolean",
+      "default": true,
+      "title": "Show Star",
+      "description": "The julstjärna, the sun before midsommar and the fireworks on nyårsafton."
+    },
+    "show_advent_line": {
+      "type": "boolean",
+      "default": true,
+      "title": "Show the Small Line",
+      "description": "The line under the count, e.g. 1:a advent på söndag."
+    },
+    "animate": {
+      "type": "boolean",
+      "default": true,
+      "title": "Animate",
+      "description": "Flickering flames, swinging rings, a turning sun and rising fireworks.",
+      "help": "The flicker and the swing never stop, which keeps the Raspberry Pi redrawing the screen and drops frames of a playing video. Turn it off for a mirror that stands still. The flutter, the drips and the rising fireworks also need the module's script to be allowed (Run its scripts on the mirror)."
+    },
+    "flutter": {
+      "type": "boolean",
+      "default": true,
+      "title": "Draughts",
+      "description": "Now and then a draught makes the flames lean over and gutter for a moment.",
+      "show_if": {"animate": [true]}
+    },
+    "drips": {
+      "type": "boolean",
+      "default": true,
+      "title": "Drips",
+      "description": "Now and then melted wax runs down a burning candle.",
+      "show_if": {"animate": [true]}
+    },
+    "scale_percent": {
+      "type": "integer",
+      "format": "slider",
+      "minimum": 30,
+      "maximum": 100,
+      "default": 100,
+      "unit": "%",
+      "title": "Size",
+      "description": "Shrinks the whole row, candles, type and star together."
+    },
+    "quiet_mode": {
+      "type": "string",
+      "default": "small",
+      "enum": ["small", "hidden"],
+      "enum_titles": ["One dim line", "Nothing"],
+      "title": "When Jul Is Far Off",
+      "description": "What the module shows from late summer until the countdown wakes up."
+    },
+    "wake_up_days": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 366,
+      "default": 60,
+      "title": "Days Before Julafton",
+      "description": "How many days before julafton the full row with the candles appears.",
+      "group": "Advanced"
+    },
+    "midsommar": {
+      "type": "boolean",
+      "default": true,
+      "title": "Midsommar",
+      "description": "After the new year, count down to midsommar with a midsommarstång.",
+      "group": "Advanced"
+    },
+    "midsommar_wake_up_days": {
+      "type": "integer",
+      "format": "slider",
+      "minimum": 0,
+      "maximum": 180,
+      "default": 0,
+      "min_label": "8 January",
+      "title": "Days Before Midsommar",
+      "description": "How many days before midsommarafton the pole goes up; at the minimum, on 8 January.",
+      "show_if": {"midsommar": [true]},
+      "group": "Advanced"
+    },
+    "debug_date": {
+      "type": "string",
+      "default": "",
+      "title": "Pretend Today Is",
+      "description": "A date (YYYY-MM-DD) to show instead of today, to see a state. Leave empty.",
+      "pattern": "(\\d{4}-\\d{2}-\\d{2})?",
+      "pattern_message": "Write it as YYYY-MM-DD, e.g. 2026-12-13, or leave it empty.",
+      "group": "Advanced"
+    }
+  }
+}

@@ -1,0 +1,382 @@
+<div class="julafton julafton--{{ view.state }}{% if summer %} julafton--summer{% endif %}{% if animate %} julafton--animate{% endif %}"
+     style="--jul-scale: {{ scale }}{% if sun_size %}; --jul-sun-size: {{ sun_size }}{% endif %}"
+     data-drips="{{ drips | lower }}" data-flutter="{{ flutter | lower }}" data-fireworks="{{ (animate and fireworks != '') | lower }}">
+    {% if show_header %}
+    <h2 class="module-header">{{ heading or translations.get("title", "Julafton") }}</h2>
+    {% endif %}
+    <div class="julafton-row" role="img" aria-label="{{ label }}">
+        {% if show_candles %}
+        <div class="julafton-candles julafton-{{ left_kind }}">{{ left | safe }}</div>
+        {% endif %}
+        <div class="julafton-text">
+            <div class="julafton-count">{{ view.line }}</div>
+            {% if show_advent_line and view.advent_line %}<div class="julafton-advent">{{ view.advent_line }}</div>{% endif %}
+        </div>
+        {% if fireworks %}
+        <div class="julafton-star"></div>
+        <div class="julafton-fireworks">{{ fireworks | safe }}<svg class="julafton-sky" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg></div>
+        {% elif right %}
+        <div class="julafton-star{% if summer %} julafton-sun{% endif %}">{{ right | safe }}</div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Ported from MMM-Julafton.css. The row is cut to one measure, --jul-unit, which follows the card's width
+     (cqi), so it keeps its shape at any size. -->
+<style>
+.julafton {
+    --jul-gold: #e8a33d;
+    --jul-gold-bright: #ffd27f;
+    --jul-flame: #fff3d4;
+    --jul-wax: #5f5c55;
+    --jul-molten: #f6bb5c;
+    --jul-dim: rgb(255 210 127 / 92%);
+    --jul-unit: calc(clamp(3.5rem, 14cqi, 9.4rem) * var(--jul-scale, 1));
+    container-type: inline-size;
+    width: 100%;
+}
+
+/* Candles at one end, star at the other and the count between them. The two ends get the same width, so the
+   count stays on the middle of the row whether or not the candles are drawn. */
+.julafton-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: calc(clamp(0.8rem, 3cqi, 2.4rem) * var(--jul-scale, 1));
+    width: 100%;
+}
+.julafton-text { position: relative; z-index: 1; flex: 1 1 auto; min-width: 0; text-align: center; }
+.julafton-count {
+    font-size: calc(clamp(1.2rem, 4.6cqi, 3rem) * var(--jul-scale, 1));
+    font-weight: 300;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    color: var(--jul-gold-bright);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+/* The small line has to survive the glass: a regular weight, nearly the count's brightness */
+.julafton-advent {
+    margin-top: 0.35em;
+    font-size: calc(clamp(0.85rem, 2.9cqi, 1.9rem) * var(--jul-scale, 1));
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--jul-dim);
+    white-space: nowrap;
+}
+
+/* ── candles ── */
+.julafton-candles { position: relative; z-index: 1; flex: 0 0 calc(var(--jul-unit) * 1.225); height: var(--jul-unit); }
+.julafton-candles svg { height: 100%; width: auto; display: block; overflow: visible; }
+.julafton-holder { fill: var(--jul-gold); }
+.julafton-wax { fill: var(--jul-wax); }
+.julafton-wax--lit { fill: var(--jul-gold-bright); }
+.julafton-wick { fill: var(--jul-gold); }
+.julafton-core { fill: var(--jul-flame); }
+.julafton-flame { transform-box: view-box; }
+.julafton--animate .julafton-flame { animation: julafton-flicker 3.4s ease-in-out infinite; }
+/* Small and slow: a candle that guttered convincingly would be the most distracting thing in the room */
+@keyframes julafton-flicker {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    42% { opacity: 0.84; transform: scale(1.06); }
+    72% { opacity: 0.96; transform: scale(0.98); }
+}
+.julafton-molten { fill: var(--jul-molten); pointer-events: none; }
+.julafton-drip-trail { transform-box: fill-box; transform-origin: 50% 0; }
+
+/* ── star ── */
+.julafton-star { position: relative; z-index: 1; flex: 0 0 calc(var(--jul-unit) * 1.225); display: flex; justify-content: center; }
+.julafton-star svg { width: 55%; height: auto; display: block; overflow: visible; }
+.julafton-star-shape { fill: var(--jul-gold); filter: drop-shadow(0 0 0.25rem rgb(232 163 61 / 35%)); }
+
+/* ── the new-year clock ── */
+.julafton-clock-rim { fill: none; stroke: var(--jul-gold); stroke-width: 5; opacity: 0.55; }
+.julafton-clock-left { fill: none; stroke: var(--jul-gold-bright); stroke-width: 5; stroke-linecap: round; }
+.julafton-clock-mark { stroke: var(--jul-gold); stroke-width: 3; stroke-linecap: round; }
+.julafton-clock-mark--twelve { stroke: var(--jul-flame); stroke-width: 4.5; }
+.julafton-clock-hand { stroke: var(--jul-gold-bright); stroke-width: 5; stroke-linecap: round; }
+.julafton-clock-hand--hour { stroke-width: 7; }
+.julafton-clock-hub { fill: var(--jul-flame); }
+
+/* ── fireworks: a layer over the whole row, behind the type ── */
+.julafton-fireworks { position: absolute; inset: 0; z-index: 0; opacity: 0.75; pointer-events: none; }
+.julafton--nyarsafton .julafton-text { text-shadow: 0 0 0.3em #000, 0 0 0.6em #000, 0 0 1.1em #000; }
+.julafton-sky { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.julafton-still-burst {
+    position: absolute;
+    width: calc(var(--jul-unit) * var(--size) * 2.4);
+    height: calc(var(--jul-unit) * var(--size) * 2.4);
+    transform: translate(-50%, -50%);
+}
+.julafton-still-burst svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* Drawn in a unit box: the sparks are dots, and a stroke a unit wide would make them rings */
+.julafton-still-burst circle { stroke: none; }
+.julafton-burst line, .julafton-rocket { stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.julafton-burst--0 { stroke: var(--jul-gold-bright); fill: var(--jul-gold-bright); }
+.julafton-burst--1 { stroke: #ff7b7b; fill: #ff7b7b; }
+.julafton-burst--2 { stroke: #8fc0ff; fill: #8fc0ff; }
+.julafton-burst--3 { stroke: #a5ec9a; fill: #a5ec9a; }
+.julafton-burst--4 { stroke: var(--jul-flame); fill: var(--jul-flame); }
+
+/* ── midsommar: its own colours, so it never reads as jul in June ── */
+.julafton--summer {
+    --jul-gold-bright: #eaf6c4;
+    --jul-dim: rgb(234 246 196 / 92%);
+    --jul-leaf: #58a83e;
+    --jul-leaf-light: #8fd45e;
+    --jul-wood: #8a8172;
+    --jul-sun: #ffd24a;
+}
+.julafton-ground--snow, .julafton-snow { fill: #eef3f7; }
+.julafton-ground--earth { fill: #7d6a52; }
+.julafton-ground--grass { fill: var(--jul-leaf); }
+.julafton-wood { fill: var(--jul-wood); }
+.julafton-twine { stroke: #e3d3ae; stroke-width: 1.7; stroke-linecap: round; }
+.julafton-line { stroke: var(--jul-wood); stroke-width: 1.6; stroke-linecap: round; }
+.julafton-stem { fill: none; stroke: var(--jul-leaf); stroke-width: 1.5; stroke-linecap: round; }
+.julafton-leaf { fill: var(--jul-leaf); }
+.julafton-leaf--light { fill: var(--jul-leaf-light); }
+.julafton-hoop { fill: none; stroke: var(--jul-wood); stroke-width: 2.6; }
+.julafton-hoop--dressed { stroke: var(--jul-leaf); stroke-width: 4.5; }
+.julafton-flower--white { fill: #fff; }
+.julafton-flower--blue { fill: #7fa8ff; }
+.julafton-flower--pink { fill: #ff8f9c; }
+.julafton-flower--yellow { fill: #ffe066; }
+.julafton-flower--violet { fill: #b79bff; }
+.julafton-flower-eye { fill: #f2b01e; }
+.julafton-flower--yellow + .julafton-flower-eye { fill: #fff; }
+.julafton-ribbon { fill: none; stroke-width: 2.6; stroke-linecap: round; }
+.julafton-ribbon--blue { stroke: #5b8dff; }
+.julafton-ribbon--yellow { stroke: #ffd84a; }
+.julafton-pennant { fill: #5b8dff; }
+.julafton-pennant-stripe { stroke: #ffd84a; stroke-width: 1.8; }
+.julafton-swing { transform-box: view-box; }
+.julafton--animate .julafton-swing { animation: julafton-swing 6.5s ease-in-out infinite; }
+@keyframes julafton-swing { 0%, 100% { transform: rotate(-3.5deg); } 50% { transform: rotate(3.5deg); } }
+.julafton-sun svg { width: calc(55% * var(--jul-sun-size, 1)); }
+.julafton-sun-disc { fill: var(--jul-sun); }
+.julafton-sun-ray { stroke: var(--jul-sun); stroke-width: 7; stroke-linecap: round; }
+.julafton-sun-rays { transform-box: view-box; transform-origin: 80px 80px; }
+.julafton--animate .julafton-sun-rays { animation: julafton-turn 120s linear infinite; }
+@keyframes julafton-turn { to { transform: rotate(360deg); } }
+
+/* ── the quiet months: one dim line and a small star ── */
+.julafton--quiet .julafton-row { justify-content: center; gap: 0.7rem; opacity: 0.55; }
+.julafton--quiet .julafton-candles { display: none; }
+.julafton--quiet .julafton-text { flex: 0 0 auto; }
+.julafton--quiet .julafton-count { font-size: 1.1rem; color: inherit; }
+.julafton--quiet .julafton-star { flex: 0 0 auto; order: -1; width: 2.2rem; }
+.julafton--quiet .julafton-star svg { width: 100%; }
+.julafton--quiet .julafton-star-shape { filter: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .julafton--animate .julafton-flame, .julafton--animate .julafton-swing, .julafton--animate .julafton-sun-rays { animation: none; }
+}
+</style>
+
+<!-- What moves now and then: draughts across the flames, wax running down a candle, and rockets on
+     nyårsafton. Ported from MMM-Julafton.js. Without it (scripts not allowed, or reduced motion) the row is
+     the same, standing still. -->
+<script>
+(() => {
+    const row = root.querySelector(".julafton");
+    // A new row is drawn: nothing from the old one keeps running
+    (root._julTimers || []).forEach((t) => clearTimeout(t));
+    root._julTimers = [];
+    if (!row) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const NS = "http://www.w3.org/2000/svg";
+    const later = (fn, ms) => { const t = setTimeout(fn, ms); root._julTimers.push(t); };
+    const alive = (el) => el.isConnected && !document.hidden;
+    const r = Math.random;
+
+    // ── The flutter: now and then a draught, never quite the same one (gust, shudder, sway or gutter),
+    // often catching the candles next to it a beat later
+    function flutterFlame(flame, strength, dir, delay, variant) {
+        if (typeof flame.animate !== "function") return;
+        const s = variant === "gutter" ? Math.min(strength, 0.85) : strength;
+        const at = (offset, x, rot, sx, sy) => ({
+            offset, easing: "ease-in-out",
+            transform: `translateX(${(dir * x * s).toFixed(2)}px) rotate(${(dir * rot * s).toFixed(1)}deg) scale(${(1 - sx * s).toFixed(3)}, ${(1 - sy * s).toFixed(3)})`
+        });
+        const glow = (pairs) => pairs.map(([offset, dim]) => ({ offset, easing: "ease-in-out", opacity: 1 - dim * s }));
+        let move, dim, duration;
+        if (variant === "shudder") {
+            duration = 450 + r() * 300;
+            const amp = 3 + r() * 2;
+            move = [1, -0.9, 0.7, -0.5, 0.3].map((k, n) => at(0.12 + n * 0.16, 1.2 * k, amp * k, 0.03, 0.07));
+            dim = glow([[0.15, 0.22], [0.55, 0.1]]);
+        } else if (variant === "sway") {
+            duration = 1900 + r() * 900;
+            const lean = 9 + r() * 5;
+            move = [at(0.2, 3, lean, 0.06, 0.14), at(0.38, 3.3, lean * 1.05, 0.06, 0.15), at(0.58, 2.6, lean * 0.8, 0.05, 0.12), at(0.82, 0.8, lean * 0.2, 0, 0.03)];
+            dim = glow([[0.2, 0.3], [0.6, 0.25], [0.85, 0.05]]);
+        } else if (variant === "gutter") {
+            duration = 900 + r() * 500;
+            move = [at(0.18, 0.8, 3, 0.3, 0.55), at(0.4, 0.4, 1.5, 0.2, 0.35), at(0.62, 0, -2, -0.08, -0.14), at(0.8, 0, 0, 0, 0)];
+            dim = glow([[0.18, 0.75], [0.4, 0.5], [0.62, 0], [0.8, 0.08]]);
+        } else {
+            duration = 700 + r() * 800;
+            const lean = 8 + r() * 6;
+            move = [at(0.18, 2.6, lean, 0.1, 0.18), at(0.42, -1.0, -lean * 0.55, 0.05, 0.09), at(0.68, 0.4, lean * 0.25, 0, 0)];
+            if (r() < 0.5) move.unshift(at(0.06, -1.0, -lean * 0.3, 0.02, 0.04));
+            dim = glow([[0.2, 0.45], [0.5, 0.18]]);
+        }
+        flame.animate(move, { duration, delay, composite: "add" });
+        flame.animate(dim, { duration, delay });
+    }
+
+    function draught() {
+        const flames = Array.from(row.querySelectorAll(".julafton-flame"));
+        if (flames.length === 0) return;
+        const from = Math.floor(r() * flames.length);
+        const roll = r();
+        const variant = roll < 0.3 ? "gust" : roll < 0.6 ? "shudder" : roll < 0.8 ? "sway" : "gutter";
+        const strength = r() < 0.35 ? 1 : 0.55 + r() * 0.2;
+        const spread = r() < 0.5;
+        const dir = r() < 0.5 ? -1 : 1;
+        flames.forEach((flame, i) => {
+            const away = Math.abs(i - from);
+            if (away > 0 && !spread) return;
+            flutterFlame(flame, strength * Math.pow(0.7, away), dir, away * 140, variant);
+        });
+    }
+
+    if (row.dataset.flutter === "true" && row.querySelector(".julafton-flame")) {
+        const next = (ms) => later(() => { if (alive(row)) draught(); next(13000 + r() * 10000); }, ms);
+        next(4000 + r() * 9000);
+    }
+
+    // ── The drips: a bead gathers at the rim of a burning candle, runs down in fits and starts, sets, and
+    // slowly cools back into the candle
+    function drip(layer) {
+        if (typeof layer.animate !== "function") return;
+        const R = 2.5;
+        const left = Number(layer.dataset.left), width = Number(layer.dataset.width);
+        const top = Number(layer.dataset.top), height = Number(layer.dataset.height);
+        const x = left + 1 + r() * (width - 2);
+        const reach = 0.25 + 0.75 * Math.pow(r(), 1.4);
+        const lead = 3;
+        const y0 = top + 0.5 + lead;
+        const run = Math.max(10, (height - lead - R - 1.5) * reach);
+
+        const g = document.createElementNS(NS, "g");
+        g.setAttribute("class", "julafton-drip");
+        const trail = document.createElementNS(NS, "rect");
+        trail.setAttribute("class", "julafton-drip-trail");
+        trail.setAttribute("x", (x - 1.6).toFixed(2));
+        trail.setAttribute("y", (top + 0.5).toFixed(2));
+        trail.setAttribute("width", "3.2");
+        trail.setAttribute("height", (lead + run).toFixed(2));
+        const bead = document.createElementNS(NS, "circle");
+        bead.setAttribute("class", "julafton-drip-bead");
+        bead.setAttribute("r", String(R));
+        g.append(trail, bead);
+        layer.appendChild(g);
+
+        const steps = [{ at: 0, p: 0, size: 0.5 }, { at: 0.14, p: 0, size: 1 }];
+        const stretches = 2 + Math.floor(r() * 3);
+        let at = 0.14, p = 0;
+        for (let i = 1; i <= stretches; i++) {
+            const last = i === stretches;
+            const span = (1 - at) / (stretches - i + 1);
+            at = last ? 1 : at + span * (0.75 + r() * 0.35);
+            p = last ? 1 : p + ((1 - p) / (stretches - i + 1)) * (0.8 + r() * 0.7);
+            steps.push({ at, p, size: 1 - 0.12 * p });
+            if (!last) {
+                const pause = Math.min(0.06, (1 - at) / 3);
+                at += pause;
+                p += (1 - p) * 0.02;
+                steps.push({ at, p, size: 1 - 0.12 * p });
+            }
+        }
+        const duration = 5000 + run * 60 + r() * 4000;
+        const timing = { duration, fill: "forwards" };
+        bead.animate(steps.map((s) => ({ offset: s.at, easing: "ease-in-out",
+            transform: `translate(${x.toFixed(2)}px, ${(y0 + run * s.p).toFixed(2)}px) scale(${s.size.toFixed(2)})` })), timing);
+        trail.animate(steps.map((s) => ({ offset: s.at, easing: "ease-in-out",
+            transform: `scaleY(${((lead + run * s.p) / (lead + run)).toFixed(4)})` })), timing);
+        const rest = 25000 + r() * 30000, cool = 9000, life = duration + rest + cool;
+        const fade = g.animate([{ opacity: 1 }, { opacity: 1, offset: (duration + rest) / life }, { opacity: 0 }], { duration: life, fill: "forwards" });
+        fade.onfinish = () => g.remove();
+    }
+
+    if (row.dataset.drips === "true") {
+        row.querySelectorAll(".julafton-molten").forEach((layer) => {
+            const next = (ms) => later(() => {
+                if (alive(layer) && layer.querySelectorAll(".julafton-drip").length < 2) drip(layer);
+                next(8000 + r() * 20000);
+            }, ms);
+            next(1500 + r() * 9000);
+        });
+    }
+
+    // ── The fireworks: rockets go up one after another and burst; where, how big, what colour and when are
+    // random. They take over from the bursts that stand still without the script.
+    const sky = row.querySelector(".julafton-sky");
+    if (row.dataset.fireworks === "true" && sky && typeof sky.animate === "function") {
+        const layer = sky.parentNode;
+        layer.querySelectorAll(".julafton-still-burst").forEach((b) => b.remove());
+
+        function burst(x, y, size, colour) {
+            const g = document.createElementNS(NS, "g");
+            g.setAttribute("class", `julafton-burst julafton-burst--${colour % 5}`);
+            g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+            for (let i = 0; i < 12; i++) {
+                const a = (Math.PI * 2 * i) / 12, r1 = size * 0.28, r2 = size * (i % 2 === 0 ? 1 : 0.72);
+                const ray = document.createElementNS(NS, "line");
+                ray.setAttribute("x1", (r1 * Math.cos(a)).toFixed(1));
+                ray.setAttribute("y1", (r1 * Math.sin(a)).toFixed(1));
+                ray.setAttribute("x2", (r2 * Math.cos(a)).toFixed(1));
+                ray.setAttribute("y2", (r2 * Math.sin(a)).toFixed(1));
+                g.appendChild(ray);
+                const spark = document.createElementNS(NS, "circle");
+                spark.setAttribute("cx", (size * 1.12 * Math.cos(a + 0.26)).toFixed(1));
+                spark.setAttribute("cy", (size * 1.12 * Math.sin(a + 0.26)).toFixed(1));
+                spark.setAttribute("r", (size * 0.04 + 0.8).toFixed(1));
+                g.appendChild(spark);
+            }
+            return g;
+        }
+
+        function launch() {
+            const w = layer.clientWidth, h = layer.clientHeight;
+            if (!w || !h) return;
+            sky.setAttribute("viewBox", `0 0 ${w} ${h}`);
+            const x = w * (0.05 + r() * 0.9), y = h * (0.35 + r() * 0.25), size = h * (0.22 + r() * 0.18);
+            const colour = Math.floor(r() * 5), rise = 500 + r() * 300;
+            const rocket = document.createElementNS(NS, "line");
+            rocket.setAttribute("class", `julafton-rocket julafton-burst--${colour}`);
+            rocket.setAttribute("x1", x.toFixed(1));
+            rocket.setAttribute("x2", x.toFixed(1));
+            rocket.setAttribute("y1", "0");
+            rocket.setAttribute("y2", (h * 0.09).toFixed(1));
+            sky.appendChild(rocket);
+            const up = rocket.animate([
+                { transform: `translateY(${h.toFixed(1)}px)`, opacity: 0.9 },
+                { transform: `translateY(${y.toFixed(1)}px)`, opacity: 0.5 }
+            ], { duration: rise, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)", fill: "forwards" });
+            up.onfinish = () => {
+                rocket.remove();
+                if (!sky.isConnected) return;
+                const holder = document.createElementNS(NS, "g");
+                holder.appendChild(burst(x, y, size, colour));
+                holder.style.transformOrigin = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+                sky.appendChild(holder);
+                const fade = holder.animate([
+                    { transform: "translateY(0) scale(0.08)", opacity: 1, easing: "cubic-bezier(0.1, 0.8, 0.3, 1)" },
+                    { transform: "translateY(0) scale(1)", opacity: 1, offset: 0.35, easing: "ease-in" },
+                    { transform: `translateY(${(h * 0.05).toFixed(1)}px) scale(1.08)`, opacity: 0 }
+                ], { duration: 1500 + r() * 900, fill: "forwards" });
+                fade.onfinish = () => holder.remove();
+            };
+        }
+
+        const next = (ms) => later(() => {
+            if (alive(sky) && sky.childElementCount < 12) launch();
+            next(r() < 0.3 ? 150 + r() * 250 : 400 + r() * 900);
+        }, ms);
+        next(300);
+    }
+})();
+</script>
