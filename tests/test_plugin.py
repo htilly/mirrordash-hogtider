@@ -151,3 +151,65 @@ def test_the_clock_lights_what_is_left_of_the_hour():
 def test_the_star_has_seven_points():
     points = re.search(r'points="([^"]+)"', draw.star())[1].split()
     assert len(points) == 14
+
+
+# ── The breeze and the look ──
+
+class Bus:
+    def __init__(self):
+        self.subscribed = {}
+
+    def subscribe(self, name, callback):
+        self.subscribed[name] = callback
+
+
+@pytest.mark.asyncio
+async def test_someone_arriving_sends_one_breeze_through_the_flames():
+    import asyncio
+    bus = Bus()
+    module = make_module(event_bus=bus)
+    module.changed = asyncio.Event()
+    with patch.object(core, "today_in", return_value=date(2026, 12, 13)):
+        assert (await module.render())["breeze"] == 0
+        on_motion = bus.subscribed["hardware.motion"]
+
+        await on_motion({"motion": True, "sensor": "pir"})
+        assert module.changed.is_set()
+        assert (await module.render())["breeze"] == 1
+        assert (await module.render())["breeze"] == 0  # once, then still again
+
+        module.changed.clear()
+        await on_motion({"motion": False, "sensor": "pir"})  # leaving
+        await on_motion({"motion": True, "sensor": "pir"})  # back within 20 s
+        assert not module.changed.is_set() and (await module.render())["breeze"] == 0
+
+        module.last_breeze -= plugin.BREEZE_PAUSE
+        await on_motion({"motion": True, "sensor": "mmwave"})
+        assert (await module.render())["breeze"] == 2  # a new number, so the card is drawn again
+
+
+@pytest.mark.asyncio
+async def test_no_breeze_when_turned_off_or_without_a_bus():
+    bus = Bus()
+    with patch.object(core, "today_in", return_value=date(2026, 12, 13)):
+        await make_module(event_bus=bus, breeze=False).render()
+        await make_module().render()  # a preview's module, no bus at all
+    assert bus.subscribed == {}
+
+
+def test_the_breeze_moves_the_flames_and_rings_only_when_asked():
+    context = {"view": core.compute_view(date(2026, 12, 13)), "summer": False, "left": draw.candles(
+        core.compute_view(date(2026, 12, 13)).candles), "left_kind": "candles", "right": draw.star(), "fireworks": "",
+        "sun_size": None, "label": "", "animate": False, "drips": False, "flutter": False, "show_advent_line": True,
+        "show_candles": True, "scale": 1, "grey": True}
+    still = TEMPLATE.render(translations={}, show_header=False, heading="", breeze=0, **context).split("<style>")[0]
+    gust = TEMPLATE.render(translations={}, show_header=False, heading="", breeze=3, **context).split("<style>")[0]
+    assert "julafton--gust" not in still and "julafton--gust" in gust and 'data-breeze="3"' in gust
+    assert gust.count('class="julafton-gust"') == 3  # one per burning flame
+    assert "julafton-gust--ring" in draw.pole(core.pole_model(0, 168))
+
+
+@pytest.mark.asyncio
+async def test_grey_is_the_default_and_colour_a_choice():
+    assert "julafton--grey" in await html("2026-12-13")
+    assert "julafton--grey" not in await html("2026-12-13", look="colour")

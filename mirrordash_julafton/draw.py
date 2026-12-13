@@ -58,10 +58,12 @@ def candles(items: list[Candle]) -> str:
         # Each flame drifts on its own clock, so the group never pulses in unison
         parts.append(
             f'<g class="julafton-flame" style="animation-delay:{i * 0.73:.2f}s;transform-origin:{cx:g}px {f(top - 12)}px">'
+            # The breeze bends the flame from its foot, one candle a beat after the other
+            f'<g class="julafton-gust" style="--i:{i};transform-origin:{cx:g}px {f(top - 2)}px">'
             f'<circle class="julafton-halo" cx="{cx:g}" cy="{f(top - 12)}" r="22" fill="url(#julafton-glow)"/>'
             f'<path class="julafton-core" transform="translate({cx:g} {f(top - 3)})" '
             'd="M0 0C-7 -1 -7 -9 -2.5 -14C-0.5 -16.5 0.5 -19 0.5 -23C1.5 -19 3.5 -16.5 5 -13C8 -7 6 -1 0 0Z"/>'
-            "</g>")
+            "</g></g>")
     return (f'<svg viewBox="0 0 196 160" {SVG}><defs><radialGradient id="julafton-glow">'
             '<stop offset="0%" stop-color="var(--jul-flame)" stop-opacity="0.95"/>'
             '<stop offset="45%" stop-color="var(--jul-gold)" stop-opacity="0.45"/>'
@@ -226,7 +228,8 @@ def pole(model: Pole) -> str:
             ring.append(flower(cx - R * 0.87, RING - R * 0.5, "yellow") + flower(cx + R * 0.87, RING - R * 0.5, "yellow"))
         # Each one swings from the point it hangs by, on its own clock
         parts.append(f'<g class="julafton-swing" style="animation-delay:{n * -2.3:.1f}s;transform-origin:{cx}px {BAR}px">'
-                     f'{"".join(ring)}</g>')
+                     f'<g class="julafton-gust julafton-gust--ring" style="--i:{n};transform-origin:{cx}px {BAR}px">'
+                     f'{"".join(ring)}</g></g>')
 
     # The flowers of the meadow, one kind a week
     if has("daisies"):

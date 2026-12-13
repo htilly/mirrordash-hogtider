@@ -7,6 +7,14 @@
   "type": "object",
   "properties": {
     "show_header": {"default": false},
+    "look": {
+      "type": "string",
+      "default": "grey",
+      "enum": ["grey", "colour"],
+      "enum_titles": ["Mirror grey", "Colour"],
+      "title": "Look",
+      "description": "White and greys, like the rest of the mirror, or warm gold candles and the greens of June."
+    },
     "show_candles": {
       "type": "boolean",
       "default": true,
@@ -45,6 +53,13 @@
       "title": "Drips",
       "description": "Now and then melted wax runs down a burning candle.",
       "show_if": {"animate": [true]}
+    },
+    "breeze": {
+      "type": "boolean",
+      "default": true,
+      "title": "Breeze When Someone Comes",
+      "description": "When someone steps up to the mirror, a breeze passes through the flames and the rings.",
+      "help": "Needs a presence sensor (PIR or mmWave) on the Hardware tab. One gust when someone arrives, at most one every 20 seconds."
     },
     "scale_percent": {
       "type": "integer",

@@ -1,6 +1,6 @@
-<div class="julafton julafton--{{ view.state }}{% if summer %} julafton--summer{% endif %}{% if animate %} julafton--animate{% endif %}"
+<div class="julafton julafton--{{ view.state }}{% if summer %} julafton--summer{% endif %}{% if grey %} julafton--grey{% endif %}{% if animate %} julafton--animate{% endif %}{% if breeze %} julafton--gust{% endif %}"
      style="--jul-scale: {{ scale }}{% if sun_size %}; --jul-sun-size: {{ sun_size }}{% endif %}"
-     data-drips="{{ drips | lower }}" data-flutter="{{ flutter | lower }}" data-fireworks="{{ (animate and fireworks != '') | lower }}">
+     data-breeze="{{ breeze }}" data-drips="{{ drips | lower }}" data-flutter="{{ flutter | lower }}" data-fireworks="{{ (animate and fireworks != '') | lower }}">
     {% if show_header %}
     <h2 class="module-header">{{ heading or translations.get("title", "Julafton") }}</h2>
     {% endif %}
@@ -160,6 +160,62 @@
 .julafton--animate .julafton-sun-rays { animation: julafton-turn 120s linear infinite; }
 @keyframes julafton-turn { to { transform: rotate(360deg); } }
 
+/* ── the breeze: someone came up to the mirror. Once, a few seconds, then still again; the flames are bent from
+   their feet one after the other, the rings swing out, the star shivers ── */
+.julafton-gust { transform-box: view-box; }
+.julafton--gust .julafton-gust { animation: julafton-gust 2.4s ease-in-out calc(var(--i, 0) * 0.14s) 1 both; }
+.julafton--gust .julafton-gust--ring { animation: julafton-gust-ring 3.6s ease-in-out calc(var(--i, 0) * 0.25s) 1 both; }
+.julafton--gust .julafton-star svg { animation: julafton-shiver 1.8s ease-in-out 0.35s 1; }
+@keyframes julafton-gust {
+    0%, 100% { transform: none; opacity: 1; }
+    14% { transform: rotate(-16deg) skewX(9deg) scale(0.88, 0.8); opacity: 0.7; }
+    32% { transform: rotate(8deg) scale(0.96, 0.94); opacity: 0.95; }
+    52% { transform: rotate(-5deg); opacity: 0.85; }
+    74% { transform: rotate(2deg); opacity: 1; }
+}
+@keyframes julafton-gust-ring {
+    0%, 100% { transform: none; }
+    18% { transform: rotate(-13deg); }
+    42% { transform: rotate(8deg); }
+    64% { transform: rotate(-4deg); }
+    84% { transform: rotate(1.5deg); }
+}
+@keyframes julafton-shiver {
+    0%, 100% { transform: none; }
+    25% { transform: rotate(-7deg); }
+    55% { transform: rotate(4deg); }
+    80% { transform: rotate(-1.5deg); }
+}
+
+/* ── mirror grey: the rest of the mirror's palette. Nothing in the row depends on hue, so it reads the same:
+   lit is white, unlit is a dim grey, brass is mid grey ── */
+.julafton--grey {
+    --jul-gold: #999999;
+    --jul-gold-bright: #ffffff;
+    --jul-flame: #ffffff;
+    --jul-wax: #4d4d4d;
+    --jul-molten: #d9d9d9;
+    --jul-dim: #999999;
+    --jul-leaf: #8c8c8c;
+    --jul-leaf-light: #c4c4c4;
+    --jul-wood: #666666;
+    --jul-sun: #ffffff;
+}
+.julafton--grey .julafton-star-shape { filter: drop-shadow(0 0 0.25rem rgb(255 255 255 / 25%)); }
+.julafton--grey .julafton-ground--earth { fill: #555555; }
+.julafton--grey .julafton-twine { stroke: #b3b3b3; }
+.julafton--grey .julafton-flower--blue, .julafton--grey .julafton-flower--violet,
+.julafton--grey .julafton-pennant, .julafton--grey .julafton-ribbon--blue { fill: #8c8c8c; stroke: #8c8c8c; }
+.julafton--grey .julafton-ribbon--blue { fill: none; }
+.julafton--grey .julafton-flower--pink { fill: #b3b3b3; }
+.julafton--grey .julafton-flower--yellow, .julafton--grey .julafton-ribbon--yellow,
+.julafton--grey .julafton-pennant-stripe { fill: #e6e6e6; stroke: #e6e6e6; }
+.julafton--grey .julafton-ribbon--yellow { fill: none; }
+.julafton--grey .julafton-flower-eye { fill: #666666; }
+.julafton--grey .julafton-burst--1 { stroke: #b3b3b3; fill: #b3b3b3; }
+.julafton--grey .julafton-burst--2 { stroke: #8c8c8c; fill: #8c8c8c; }
+.julafton--grey .julafton-burst--3 { stroke: #cccccc; fill: #cccccc; }
+
 /* ── the quiet months: one dim line and a small star ── */
 .julafton--quiet .julafton-row { justify-content: center; gap: 0.7rem; opacity: 0.55; }
 .julafton--quiet .julafton-candles { display: none; }
@@ -170,7 +226,8 @@
 .julafton--quiet .julafton-star-shape { filter: none; }
 
 @media (prefers-reduced-motion: reduce) {
-    .julafton--animate .julafton-flame, .julafton--animate .julafton-swing, .julafton--animate .julafton-sun-rays { animation: none; }
+    .julafton--animate .julafton-flame, .julafton--animate .julafton-swing, .julafton--animate .julafton-sun-rays,
+    .julafton--gust .julafton-gust, .julafton--gust .julafton-star svg { animation: none; }
 }
 </style>
 

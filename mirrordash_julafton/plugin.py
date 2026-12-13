@@ -1,9 +1,11 @@
 import logging
+import time
 from datetime import date
 
 from mirrordash_julafton import core, draw
 
 logger = logging.getLogger("mirrordash.modules.mirrordash_julafton")
+BREEZE_PAUSE = 20  # seconds: the least time between two gusts
 
 
 class JulaftonModule:
@@ -24,6 +26,26 @@ class JulaftonModule:
             "midsommar": config["midsommar"],
             "midsommar_wake_up_days": wake if wake > 0 else None,  # 0: from 8 January
         }
+        # The breeze: someone in front of the mirror (a presence sensor on the Hardware tab) sends a gust through
+        # the flames once. breezes counts them, so two in a row still differ and are both drawn.
+        self.listening = False
+        self.breezes = 0
+        self.breeze_pending = False
+        self.last_breeze = -BREEZE_PAUSE
+
+    async def on_motion(self, data) -> None:
+        """hardware.motion: {"motion": bool, "sensor": ...}, when presence starts or stops."""
+        if not (isinstance(data, dict) and data.get("motion")):
+            return
+        now = time.monotonic()
+        if now - self.last_breeze < BREEZE_PAUSE:
+            return  # someone standing and moving in front of it gets one gust, not a gale
+        self.last_breeze = now
+        self.breezes += 1
+        self.breeze_pending = True
+        changed = getattr(self, "changed", None)  # the mirror's: set, and render() runs again at once
+        if changed is not None:
+            changed.set()
 
     def today(self) -> date:
         pretend = (self.config.get("debug_date") or "").strip()
@@ -34,7 +56,18 @@ class JulaftonModule:
                 logger.warning(f"'Pretend Today Is' isn't a date: {pretend}")
         return core.today_in(self.timezone)
 
+    def listen(self) -> None:
+        """Subscribed from render(), which runs on the mirror's event loop, so the callback lands on it too."""
+        bus = self.config.get("event_bus")
+        if self.listening or not self.config["breeze"] or bus is None:
+            return
+        bus.subscribe("hardware.motion", self.on_motion)
+        self.listening = True
+
     async def render(self) -> str:
+        self.listen()
+        breeze = self.breeze_pending
+        self.breeze_pending = False
         view = core.compute_view(self.today(), **self.options)
         if view.state == "quiet" and self.config["quiet_mode"] == "hidden":
             return ""  # no card at all, until julafton comes within reach
@@ -72,6 +105,8 @@ class JulaftonModule:
             show_advent_line=cfg["show_advent_line"],
             show_candles=cfg["show_candles"],
             scale=cfg["scale_percent"] / 100,
+            grey=cfg["look"] == "grey",
+            breeze=self.breezes if breeze else 0,
         )
 
     @staticmethod

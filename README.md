@@ -22,16 +22,25 @@ One wide row: the candles at one end, a star at the other and the count between 
 
 The texts are Swedish, as the holidays are. Nothing is fetched: everything follows from the calendar.
 
+When someone steps up to the mirror, a breeze passes through: the flames bend over one after the other, the rings
+on the midsommarstång swing out and the star shivers, for a few seconds. It needs a presence sensor (PIR or
+mmWave) on the mirror's Hardware tab; without one the row simply never feels a draught.
+
+By default the row is drawn in the mirror's own white and greys: lit candles are white, unlit ones a dim grey.
+Set **Look** to *Colour* for warm gold candles and the greens of June.
+
 ## Settings
 
 | Setting | Default | What it does |
 | :--- | :--- | :--- |
+| Look | Mirror grey | The mirror's white and greys, or *Colour*. |
 | Show Candles | on | The candles, and what stands in their place: the clock after jul, the pole before midsommar. |
 | Show Star | on | The star, the sun before midsommar and the fireworks on nyårsafton. |
 | Show the Small Line | on | The line under the count. |
 | Animate | on | Flickering flames, swinging rings, a turning sun and rising fireworks. |
 | Draughts | on | Now and then a draught makes the flames lean over and gutter for a moment. |
 | Drips | on | Now and then melted wax runs down a burning candle. |
+| Breeze When Someone Comes | on | A gust through the flames and rings when a presence sensor sees someone (at most every 20 s). |
 | Size | 100 % | Shrinks the whole row. |
 | When Jul Is Far Off | One dim line | Or *Nothing*: no card until the countdown wakes up. |
 | Days Before Julafton *(Advanced)* | 60 | When the full row with the candles appears. |
@@ -49,7 +58,7 @@ The draughts, the drips and the rising fireworks come from the module's script, 
 lets the module run its scripts. Without that, the flames still flicker and nyårsafton gets fireworks that stand
 still.
 
-The colours (gold, flame, the greens of June) are the module's own, deliberately: the candles are the point.
+The breeze is plain CSS played once, so it needs no script; it too stops for reduced motion.
 
 ## Development
 
