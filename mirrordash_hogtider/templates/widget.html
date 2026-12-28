@@ -4,7 +4,7 @@
     {% if show_header %}
     <h2 class="module-header">{{ heading or translations.get("title", "Högtider") }}</h2>
     {% endif %}
-    <div class="julafton-row" role="img" aria-label="{{ label }}">
+    <div class="julafton-row julafton-row--{{ left_kind }}" role="img" aria-label="{{ label }}">
         {% if show_candles %}
         <div class="julafton-candles julafton-{{ left_kind }}">{{ left | safe }}</div>
         {% endif %}
@@ -97,6 +97,22 @@
 .julafton-clock-hand { stroke: var(--jul-gold-bright); stroke-width: 5; stroke-linecap: round; }
 .julafton-clock-hand--hour { stroke-width: 7; }
 .julafton-clock-hub { fill: var(--jul-flame); }
+
+/* ── the new-year rockets, a quarter larger than the clock. The star's end grows as much, so the count stays
+   on the middle, but the star itself keeps its size ── */
+.julafton-row--rockets .julafton-candles { flex-basis: calc(var(--jul-unit) * 1.53); height: calc(var(--jul-unit) * 1.25); }
+.julafton-row--rockets .julafton-star { flex-basis: calc(var(--jul-unit) * 1.53); }
+.julafton-row--rockets .julafton-star svg { width: 44%; }
+.julafton-rocket-ground { fill: var(--jul-wax); }
+.julafton-rocket-stick { stroke: var(--jul-wax); stroke-width: 3; stroke-linecap: round; }
+.julafton-rocket-body { fill: var(--jul-gold); }
+.julafton-rocket-band { fill: var(--jul-flame); }
+.julafton-rocket-nose { fill: var(--jul-gold-bright); }
+.julafton-rocket-trail { stroke: var(--jul-wax); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 0.1 7; }
+.julafton-rockets .julafton-burst line { stroke-width: 2; }
+
+/* ── the new year in figures ── */
+.julafton-year-figures { fill: var(--jul-gold-bright); font-size: 80px; font-weight: 300; font-variant-numeric: tabular-nums; }
 
 /* ── fireworks: a layer over the whole row, behind the type ── */
 .julafton-fireworks { position: absolute; inset: 0; z-index: 0; opacity: 0.75; pointer-events: none; }

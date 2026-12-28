@@ -61,6 +61,31 @@ async def test_the_clock_between_jul_and_nyar():
 
 
 @pytest.mark.asyncio
+async def test_the_rockets_instead_of_the_clock():
+    for day, left in (("2026-12-25", 6), ("2026-12-28", 3), ("2026-12-30", 1)):
+        page = await html(day, nyar_countdown="rockets")
+        assert page.count("julafton-rocket-standing") == left, day
+        assert page.count("julafton-burst--") == 6 - left, day
+        assert "julafton-row--rockets" in page and "julafton-clock-rim" not in page
+    eve = await shown("2026-12-31", nyar_countdown="rockets")
+    assert eve["left"] == "" and eve["left_kind"] == "rockets" and eve["fireworks"]  # all gone up
+    assert "julafton-wax" in await html("2026-12-13", nyar_countdown="rockets")  # advent keeps its candles
+
+
+@pytest.mark.asyncio
+async def test_the_eve_shows_the_hours_left():
+    with patch.object(core, "minutes_to_midnight", return_value=300):
+        assert "5 timmar till 2027" in await html("2026-12-31")
+
+
+@pytest.mark.asyncio
+async def test_the_first_week_shows_the_new_year():
+    for style in ("clock", "rockets"):
+        page = await html("2027-01-03", nyar_countdown=style)
+        assert ">2027</text>" in page and "Gott nytt år!" in page and "julafton-holder" not in page
+
+
+@pytest.mark.asyncio
 async def test_nyarsafton_has_still_fireworks_and_an_empty_star():
     context = await shown("2026-12-31")
     assert context["right"] == "" and context["fireworks"].count("julafton-still-burst") == 6

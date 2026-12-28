@@ -98,6 +98,25 @@ def test_between_julafton_and_new_year_it_counts_to_nyarsafton():
     assert (eve.state, eve.line, eve.advent_line) == ("nyarsafton", "Idag är det nyårsafton!", "Gott nytt år!")
 
 
+def test_nyarsafton_counts_the_hours_and_then_the_minutes():
+    def line(minutes):
+        return view("2026-12-31", minutes_left=minutes).line
+    assert line(1440) == "24 timmar till 2027"
+    assert (line(330), line(329)) == ("6 timmar till 2027", "5 timmar till 2027")  # to the nearest hour
+    assert (line(89), line(60)) == ("1 timme till 2027", "1 timme till 2027")
+    assert (line(59), line(1)) == ("59 minuter till 2027", "1 minut till 2027")
+    assert view("2026-12-31", minutes_left=300).advent_line == "Idag är det nyårsafton!"
+    assert view("2026-12-30", minutes_left=300).line == "1 dag till nyårsafton"
+
+
+def test_minutes_to_midnight_follow_the_time_zone():
+    from datetime import datetime, timezone
+    now = datetime(2026, 12, 31, 22, 59, 30, tzinfo=timezone.utc)
+    assert core.minutes_to_midnight("Europe/Stockholm", now) == 1
+    assert core.minutes_to_midnight("UTC", now) == 61
+    assert core.minutes_to_midnight("Nowhere/Else", now) == 1
+
+
 def test_a_week_of_gott_nytt_ar_with_or_without_midsommar():
     for options in ({}, {"midsommar": False}):
         for day in ("2027-01-01", "2027-01-04", "2027-01-07"):

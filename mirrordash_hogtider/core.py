@@ -33,6 +33,16 @@ def today_in(timezone: str, now: datetime | None = None) -> date:
     return (now or datetime.now(zone)).astimezone(zone).date()
 
 
+def minutes_to_midnight(timezone: str, now: datetime | None = None) -> int:
+    """Whole minutes left of today in the given time zone, rounded up: 1440 at midnight, 1 in the last minute."""
+    try:
+        zone = ZoneInfo(timezone or "Europe/Stockholm")
+    except (KeyError, ValueError):
+        zone = ZoneInfo("Europe/Stockholm")
+    local = (now or datetime.now(zone)).astimezone(zone)
+    return 24 * 60 - (local.hour * 60 + local.minute)
+
+
 # ── Jul ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 def julafton_of(year: int) -> date:
@@ -203,7 +213,15 @@ def after_greeting(today: date) -> str:
     return "God jul!" if today.day <= 26 else "God fortsättning!"
 
 
-def nyar_view(today: date) -> View | None:
+def hours_line(minutes: int, year: int) -> str:
+    """'5 timmar till 2027' to the nearest hour, and the minutes in the last one."""
+    if minutes < 60:
+        return f"{minutes} {'minut' if minutes == 1 else 'minuter'} till {year}"
+    hours = (minutes + 30) // 60
+    return f"{hours} {'timme' if hours == 1 else 'timmar'} till {year}"
+
+
+def nyar_view(today: date, minutes_left: int | None = None) -> View | None:
     """25 December to 7 January: a countdown to nyårsafton, the eve, and a week of 'Gott nytt år!'."""
     if today.month == 1 and today.day <= 7:
         return View("nyar", 0, today, "Gott nytt år!", None)
@@ -211,7 +229,10 @@ def nyar_view(today: date) -> View | None:
         return None
     eve = date(today.year, 12, 31)
     if today == eve:
-        return View("nyarsafton", 0, eve, "Idag är det nyårsafton!", "Gott nytt år!", clock=Clock(0, 0))
+        line, small = "Idag är det nyårsafton!", "Gott nytt år!"
+        if minutes_left is not None:
+            line, small = hours_line(minutes_left, today.year + 1), line
+        return View("nyarsafton", 0, eve, line, small, clock=Clock(0, 0))
     days = days_between(today, eve)
     return View("after", days, eve, count_line(days, "nyårsafton"), after_greeting(today), clock=Clock(days, days * 5))
 
@@ -246,16 +267,16 @@ def jul_view(today: date, wake_up_days: int) -> View:
 
 
 def compute_view(today: date, *, wake_up_days: int = 60, midsommar: bool = True,
-                 midsommar_wake_up_days: int | None = None) -> View:
+                 midsommar_wake_up_days: int | None = None, minutes_left: int | None = None) -> View:
     """What the row shows today:
     countdown            julafton is ahead and near: candles, the count, the advent line, the star
     julafton             the day itself, no number
     after                25–30 December: the clock counts down to nyårsafton
-    nyarsafton           31 December, with fireworks
+    nyarsafton           31 December, with fireworks, and the hours to midnight when minutes_left is given
     nyar                 1–7 January: 'Gott nytt år!'
     quiet                the long stretch when jul is far off: one dim line
     midsommar-countdown  from 8 January: the midsommarstång, dressed a little more each week
     midsommar            midsommarafton and midsommardagen"""
-    return (nyar_view(today)
+    return (nyar_view(today, minutes_left)
             or (midsommar_view(today, midsommar_wake_up_days) if midsommar else None)
             or jul_view(today, wake_up_days))

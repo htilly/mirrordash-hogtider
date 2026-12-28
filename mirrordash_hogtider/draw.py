@@ -1,5 +1,5 @@
-"""The row's pictures, as SVG: the candles, the midsommarstång, the new-year clock, the star, the sun and the
-still fireworks. Ported from MMM-Julafton.js, which drew them in the browser; here they are drawn once on the
+"""The row's pictures, as SVG: the candles, the midsommarstång, the new-year clock and rockets, the star,
+the sun and the still fireworks. Ported from MMM-Julafton.js, which drew them in the browser; here they are drawn once on the
 mirror's side, so they show whether or not the owner lets the module's script run. The script (in
 widget.html) only adds what moves: the flutter, the drips and the rising fireworks.
 
@@ -287,6 +287,43 @@ def clock(model: Clock) -> str:
     parts.append(f'<line class="julafton-clock-hand" x1="{CX}" y1="{CY}" x2="{f(mx)}" y2="{f(my)}"/>')
     parts.append(f'<circle class="julafton-clock-hub" cx="{CX}" cy="{CY}" r="4.5"/>')
     return f'<svg viewBox="0 0 196 160" {SVG}>{"".join(parts)}</svg>'
+
+
+# ── The new-year rockets ──────────────────────────────────────────────────────────────────────────────────
+
+ROCKETS = 6  # one for each day from juldagen to nyårsafton
+
+
+def rockets(days: int) -> str:
+    """As many rockets on the ground as there are days to nyårsafton; the days gone by have burst above them."""
+    GROUND, R = 150, 17
+    gone = ROCKETS - max(0, min(ROCKETS, days))
+    parts = [f'<rect class="julafton-rocket-ground" x="4" y="{GROUND}" width="188" height="4" rx="2"/>']
+    for i in range(ROCKETS):
+        x = 18 + 32 * i
+        if i >= gone:
+            parts.append(f'<g class="julafton-rocket-standing" transform="translate({x} 102)">'
+                         '<line class="julafton-rocket-stick" x1="0" y1="20" x2="0" y2="48"/>'
+                         '<rect class="julafton-rocket-body" x="-7" y="-8" width="14" height="32" rx="2"/>'
+                         '<rect class="julafton-rocket-band" x="-7" y="3" width="14" height="5"/>'
+                         '<path class="julafton-rocket-nose" d="M-10 -8L0 -25L10 -8Z"/></g>')
+            continue
+        y = 62 if i % 2 else 32  # every other one higher, so the bursts have room
+        parts.append(f'<line class="julafton-rocket-trail" x1="{x}" y1="{y + R + 7}" x2="{x}" y2="{GROUND - 8}"/>')
+        rays = []
+        for k in range(12):
+            a = math.pi * 2 * k / 12
+            r1, r2 = R * 0.28, (R if k % 2 == 0 else R * 0.72)
+            rays.append(f'<line x1="{f(x + r1 * math.cos(a))}" y1="{f(y + r1 * math.sin(a))}" '
+                        f'x2="{f(x + r2 * math.cos(a))}" y2="{f(y + r2 * math.sin(a))}"/>')
+        parts.append(f'<g class="julafton-burst julafton-burst--{i % 5}">{"".join(rays)}</g>')
+    return f'<svg viewBox="0 0 196 160" {SVG}>{"".join(parts)}</svg>'
+
+
+def year(number: int) -> str:
+    """The new year in figures, for its first week."""
+    return (f'<svg viewBox="0 0 196 160" {SVG}>'
+            f'<text class="julafton-year-figures" x="98" y="108" text-anchor="middle">{number}</text></svg>')
 
 
 # ── The star and the sun ──────────────────────────────────────────────────────────────────────────────────
