@@ -68,18 +68,27 @@ class HogtiderModule:
         self.listen()
         breeze = self.breeze_pending
         self.breeze_pending = False
-        view = core.compute_view(self.today(), **self.options)
+        # The minutes first: should midnight pass between the two, it is simply the new year
+        minutes_left = core.minutes_to_midnight(self.timezone)
+        view = core.compute_view(self.today(), minutes_left=minutes_left, **self.options)
         if view.state == "quiet" and self.config["quiet_mode"] == "hidden":
             return ""  # no card at all, until julafton comes within reach
 
         summer = view.season == "midsommar"
         cfg = self.config
-        left = ""  # the candles' place: candles, the clock between jul and nyår, the pole before midsommar
+        # The candles' place: candles, the clock or the rockets between jul and nyår, the new year's figures,
+        # the pole before midsommar
+        left, left_kind = "", "candles"
         if cfg["show_candles"]:
             if summer:
-                left = draw.pole(view.pole)
+                left, left_kind = draw.pole(view.pole), "pole"
+            elif view.clock and cfg["nyar_countdown"] == "rockets":
+                # On the eve they have all gone up: the place is left to the fireworks
+                left, left_kind = draw.rockets(view.days) if view.days else "", "rockets"
             elif view.clock:
-                left = draw.clock(view.clock)
+                left, left_kind = draw.clock(view.clock), "clock"
+            elif view.state == "nyar":
+                left, left_kind = draw.year(view.target.year), "year"
             else:
                 left = draw.candles(view.candles if view.show_candles else [])
         right, fireworks = "", ""
@@ -94,7 +103,7 @@ class HogtiderModule:
             view=view,
             summer=summer,
             left=left,
-            left_kind="pole" if summer else "clock" if view.clock else "candles",
+            left_kind=left_kind,
             right=right,
             fireworks=fireworks,
             sun_size=f"{0.62 + 0.38 * view.pole.dressed:.3f}" if summer else None,

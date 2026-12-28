@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Högtider",
-  "description": "The big Swedish holidays: advent candles counting down to julafton, a clock to nyårsafton and a midsommarstång to midsommar.",
+  "description": "The big Swedish holidays: advent candles counting down to julafton, a clock or rockets to nyårsafton and a midsommarstång to midsommar.",
   "requires_mirrordash": "0.21",
   "preferred_width": "44rem",
   "type": "object",
@@ -19,7 +19,16 @@
       "type": "boolean",
       "default": true,
       "title": "Show Candles",
-      "description": "The advent candles, and what stands in their place: the clock after jul, the pole before midsommar."
+      "description": "The advent candles, and what stands in their place: the clock or the rockets after jul, the pole before midsommar."
+    },
+    "nyar_countdown": {
+      "type": "string",
+      "default": "clock",
+      "enum": ["clock", "rockets"],
+      "enum_titles": ["Clock", "Rockets"],
+      "title": "New Year Countdown",
+      "description": "Between jul and nyårsafton: a clock nearing midnight, or six larger rockets, one fired each day.",
+      "show_if": {"show_candles": [true]}
     },
     "show_star": {
       "type": "boolean",

@@ -1,7 +1,7 @@
 # mirrordash-hogtider
 
 **Högtider**: a [MirrorDash](https://github.com/Menturan/MirrorDash) module for the big Swedish holidays. It
-counts down to julafton with four advent candles, to nyårsafton with a clock, and in the first half of the year to
+counts down to julafton with four advent candles, to nyårsafton with a clock or rockets, and in the first half of the year to
 midsommar with a midsommarstång.
 
 ![Third advent: three candles lit](screenshot.png)
@@ -13,9 +13,10 @@ One wide row: the candles at one end, a star at the other and the count between 
   that today is one.
 - **Julafton:** *Idag är det julafton!*, all four candles lit.
 - **25–30 December:** a clock stands where the candles stood, five minutes closer to midnight each day, counting
-  down to nyårsafton. *God jul!*, then *God fortsättning!*
-- **Nyårsafton:** fireworks across the row.
-- **1–7 January:** *Gott nytt år!*
+  down to nyårsafton. *God jul!*, then *God fortsättning!* Set **New Year Countdown** to *Rockets* for six rockets
+  instead, a little larger than the clock: one goes up each day, and those left standing are the days to go.
+- **Nyårsafton:** fireworks across the row, and the hours to midnight (*5 timmar till 2027*), then the minutes.
+- **1–7 January:** *Gott nytt år!* and the new year in figures.
 - **8 January to midsommar:** a midsommarstång, one more thing done to it each week. It starts as snow, then the
   pole goes up, the leaves and rings go on, the flowers come up, and the ribbons go on for the day itself. A sun
   grows where the star hung.
@@ -35,7 +36,8 @@ Set **Look** to *Colour* for warm gold candles and the greens of June.
 | Setting | Default | What it does |
 | :--- | :--- | :--- |
 | Look | Mirror grey | The mirror's white and greys, or *Colour*. |
-| Show Candles | on | The candles, and what stands in their place: the clock after jul, the pole before midsommar. |
+| Show Candles | on | The candles, and what stands in their place: the clock or the rockets after jul, the pole before midsommar. |
+| New Year Countdown | Clock | A clock nearing midnight, or *Rockets*: six of them, one fired each day. |
 | Show Star | on | The star, the sun before midsommar and the fireworks on nyårsafton. |
 | Show the Small Line | on | The line under the count. |
 | Animate | on | Flickering flames, swinging rings, a turning sun and rising fireworks. |
@@ -69,6 +71,6 @@ uvx mirrordash-sdk validate .
 ```
 
 `mirrordash_hogtider/core.py` holds the dates and the Swedish words, `draw.py` draws the candles, the clock, the
-pole, the star and the sun as SVG on the mirror's side, and `templates/widget.html` holds the styles and the
+rockets, the pole, the star and the sun as SVG on the mirror's side, and `templates/widget.html` holds the styles and the
 script for what moves. Ported from [MMM-Julafton](https://github.com/htilly/MMM-Julafton), its MagicMirror²
 sibling. The tests are its tests.
