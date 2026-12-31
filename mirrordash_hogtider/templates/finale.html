@@ -16,13 +16,14 @@
 <style>
 .jf {
     position: relative; width: var(--md-layer-size, 100%); height: var(--md-layer-size, 60vh); overflow: hidden;
-    background: #000; color: #ffd27f; visibility: hidden; font-variant-numeric: tabular-nums;
+    color: #ffd27f; visibility: hidden; font-variant-numeric: tabular-nums;
     animation-name: jf-on; animation-timing-function: linear; animation-fill-mode: none;
 }
 @keyframes jf-on { from, to { visibility: visible; } }
 .jf-n, .jf-greeting {
     position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
     text-align: center; line-height: 1;
+    text-shadow: 0 0 0.08em #000, 0 0 0.25em #000;
 }
 .jf-n { font-size: min(78vw, 60vh); font-weight: 300; visibility: hidden; animation: jf-on 1s linear; }
 .jf-n--3 { font-size: min(52vw, 45vh); }
