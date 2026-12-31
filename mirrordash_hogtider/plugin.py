@@ -1,8 +1,8 @@
 import logging
 import time
-from datetime import date
+from datetime import date, datetime, timedelta
 
-from mirrordash_hogtider import core, draw
+from mirrordash_hogtider import core, draw, finale
 
 logger = logging.getLogger("mirrordash.modules.mirrordash_hogtider")
 BREEZE_PAUSE = 20  # seconds: the least time between two gusts
@@ -32,6 +32,11 @@ class HogtiderModule:
         self.breezes = 0
         self.breeze_pending = False
         self.last_breeze = -BREEZE_PAUSE
+        # An instance in the Foreground is the new-year finale and nothing else
+        self.finale = config.get("position") == "foreground"
+        self.finale_html = None  # drawn once: sending it again unchanged keeps its animation running
+        self.finale_year = None
+        self.started = self.now()
 
     async def on_motion(self, data) -> None:
         """hardware.motion: {"motion": bool, "sensor": ...}, when presence starts or stops."""
@@ -56,6 +61,41 @@ class HogtiderModule:
                 logger.warning(f"'Pretend Today Is' isn't a date: {pretend}")
         return core.today_in(self.timezone)
 
+    def now(self) -> datetime:
+        return datetime.now(finale.zone_of(self.timezone))
+
+    def render_finale(self) -> str:
+        """Nothing until two minutes to the new year, then the countdown and the rockets. The interval is set
+        so that the next render falls on the start and on the end."""
+        now = self.now()
+        start, midnight, end = finale.window(now, self.config["finale_minutes"])
+        countdown = finale.COUNTDOWN
+        if self.config["finale_test"]:  # a rehearsal, once, from when the setting was saved
+            test_end = self.started + timedelta(seconds=finale.TEST_COUNTDOWN + finale.TEST_AFTER)
+            if now < test_end:
+                start, end, countdown = self.started, test_end, finale.TEST_COUNTDOWN
+                midnight = start + timedelta(seconds=countdown)
+        if not start <= now < end:
+            self.finale_html = self.finale_year = None
+            wait = (start - now).total_seconds()
+            self.interval = min(60.0, wait) if wait > 0 else 60
+            return ""
+        self.interval = max(1.0, (end - now).total_seconds())
+        year = finale.new_year_near(now).year
+        if self.finale_html is None or self.finale_year != year:
+            self.finale_year = year
+            self.finale_html = self.render_template(
+                "finale.html",
+                year=year,
+                numbers=finale.seconds(now, midnight, countdown),
+                bursts=finale.bursts(),
+                to_midnight=round((midnight - now).total_seconds(), 2),
+                begin=round((start - now).total_seconds(), 2),
+                total=round((end - start).total_seconds(), 2),
+                grey=self.config["look"] == "grey",
+            )
+        return self.finale_html
+
     def listen(self) -> None:
         """Subscribed from render(), which runs on the mirror's event loop, so the callback lands on it too."""
         bus = self.config.get("event_bus")
@@ -65,6 +105,8 @@ class HogtiderModule:
         self.listening = True
 
     async def render(self) -> str:
+        if self.finale:
+            return self.render_finale()
         self.listen()
         breeze = self.breeze_pending
         self.breeze_pending = False

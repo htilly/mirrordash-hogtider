@@ -16,6 +16,9 @@ One wide row: the candles at one end, a star at the other and the count between 
   down to nyårsafton. *God jul!*, then *God fortsättning!* Set **New Year Countdown** to *Rockets* for six rockets
   instead, a little larger than the clock: one goes up each day, and those left standing are the days to go.
 - **Nyårsafton:** fireworks across the row, and the hours to midnight (*5 timmar till 2027*), then the minutes.
+- **The finale:** add a second instance and place it in the **Foreground**. It stays invisible until two minutes
+  before the new year, then fills the screen with the seconds left, and at twelve with rockets and *Gott nytt
+  år!* for five minutes. It needs no script permission. **Rehearse the Finale** shows a short version at once.
 - **1–7 January:** *Gott nytt år!* and the new year in figures.
 - **8 January to midsommar:** a midsommarstång, one more thing done to it each week. It starts as snow, then the
   pole goes up, the leaves and rings go on, the flowers come up, and the ribbons go on for the day itself. A sun
