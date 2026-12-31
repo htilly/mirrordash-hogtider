@@ -1,6 +1,6 @@
 [project]
 name = "mirrordash-hogtider"
-version = "0.2.0"
+version = "0.3.0"
 description = "The big Swedish holidays: advent candles to julafton, a clock to nyårsafton and a midsommarstång to midsommar"
 requires-python = ">=3.14"
 license = "MIT"  # LICENSE: yours to change; the template it came from asks nothing (MIT-0)

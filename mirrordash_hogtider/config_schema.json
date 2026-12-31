@@ -116,6 +116,23 @@
       "show_if": {"midsommar": [true]},
       "group": "Advanced"
     },
+    "finale_minutes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 60,
+      "default": 5,
+      "unit": "min",
+      "title": "Rockets After Midnight",
+      "description": "Only for an instance in the Foreground: how long the rockets go on after twelve.",
+      "group": "Advanced"
+    },
+    "finale_test": {
+      "type": "boolean",
+      "default": false,
+      "title": "Rehearse the Finale",
+      "description": "Only for an instance in the Foreground: runs a 15 second countdown and 30 seconds of rockets now. Turn it off afterwards.",
+      "group": "Advanced"
+    },
     "debug_date": {
       "type": "string",
       "default": "",

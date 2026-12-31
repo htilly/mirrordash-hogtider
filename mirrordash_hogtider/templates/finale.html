@@ -1,0 +1,51 @@
+{# The new-year finale in the Foreground. No script: every step is an animation with its own delay. #}
+<div class="jf{% if grey %} jf--grey{% endif %}" style="animation-duration: {{ total }}s; animation-delay: {{ begin }}s"
+     role="img" aria-label="Nedräkning till {{ year }}">
+    {% for s in numbers %}<div class="jf-n{% if s.n > 99 %} jf-n--3{% endif %}" style="animation-delay:{{ s.delay }}s">{{ s.n }}<small>{{ "sekund" if s.n == 1 else "sekunder" }} till {{ year }}</small></div>{% endfor %}
+    <svg class="jf-sky" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        {% for b in bursts %}{% set at = (to_midnight + b.wait) | round(2) %}
+        <g transform="translate({{ b.x }} {{ b.y }})" stroke="{{ b.colour }}" fill="{{ b.colour }}">
+            <line class="jf-rocket" x1="0" y1="0" x2="0" y2="60" style="animation-duration:{{ b.period }}s;animation-delay:{{ at }}s"/>
+            <g class="jf-burst" style="animation-duration:{{ b.period }}s;animation-delay:{{ at }}s">
+                {% for x1, y1, x2, y2 in b.rays %}<line x1="{{ x1 }}" y1="{{ y1 }}" x2="{{ x2 }}" y2="{{ y2 }}"/><circle cx="{{ (x2 * 1.14) | round | int }}" cy="{{ (y2 * 1.14) | round | int }}" r="6"/>{% endfor %}
+            </g>
+        </g>{% endfor %}
+    </svg>
+    <div class="jf-greeting" style="animation-delay:{{ to_midnight }}s"><span>Gott nytt år!</span><strong>{{ year }}</strong></div>
+</div>
+<style>
+.jf {
+    position: relative; width: var(--md-layer-size, 100%); height: var(--md-layer-size, 60vh); overflow: hidden;
+    background: #000; color: #ffd27f; visibility: hidden; font-variant-numeric: tabular-nums;
+    animation-name: jf-on; animation-timing-function: linear; animation-fill-mode: none;
+}
+@keyframes jf-on { from, to { visibility: visible; } }
+.jf-n, .jf-greeting {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; line-height: 1;
+}
+.jf-n { font-size: min(78vw, 60vh); font-weight: 300; visibility: hidden; animation: jf-on 1s linear; }
+.jf-n--3 { font-size: min(52vw, 45vh); }
+.jf-n small { font-size: 5vw; margin-top: 4vh; color: #fff3d4; }
+.jf-greeting { opacity: 0; animation: jf-greet 1.2s ease-out both; text-shadow: 0 0 0.3em #000, 0 0 0.8em #000; }
+.jf-greeting span { font-size: 13vw; font-weight: 300; white-space: nowrap; }
+.jf-greeting strong { font-size: 36vw; font-weight: 600; }
+@keyframes jf-greet { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: scale(1); } }
+.jf-sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+.jf-sky line { stroke-width: 7; stroke-linecap: round; }
+.jf-sky circle { stroke: none; }
+.jf-rocket { opacity: 0; animation: jf-rise linear infinite; }
+.jf-burst { opacity: 0; animation: jf-bang ease-out infinite; }
+@keyframes jf-rise {
+    0% { opacity: 1; transform: translateY(900px); }
+    24% { opacity: 0.7; transform: translateY(0); }
+    25%, 100% { opacity: 0; transform: translateY(0); }
+}
+@keyframes jf-bang {
+    0%, 24% { opacity: 0; transform: scale(0.05); }
+    25% { opacity: 1; transform: scale(0.1); }
+    55% { opacity: 1; transform: scale(1); }
+    90%, 100% { opacity: 0; transform: translateY(50px) scale(1.12); }
+}
+.jf--grey { filter: grayscale(1); }
+</style>
